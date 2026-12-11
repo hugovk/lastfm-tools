@@ -8,6 +8,9 @@ import time
 from sys import platform as _platform
 
 from bbcscrobbler import get_now_playing, normalise_station, osascript, output
+from termcolor import bold  # pip install termcolor
+
+from mylast import format_track
 
 
 def winamp_now_playing():
@@ -120,15 +123,11 @@ def media_player_play():
         return None
 
 
-def format_track(track):
-    return f"{track.artist} - {track.title}"
-
-
 def skip_it():
     init()
 
     station = media_player_now_playing()
-    print("Station:", station)
+    print(f"Station: {bold(station)}")
     if station is None:
         return
 
@@ -142,8 +141,7 @@ def skip_it():
             print()
             break
 
-    skip_str = format_track(skip)
-    print(skip_str)
+    print(format_track(skip))
 
     media_player_stop()
 
@@ -154,11 +152,10 @@ def skip_it():
             if now is None:
                 print(".", end="", flush=True)
                 continue
-            now_str = format_track(now)
             print(".", end="", flush=True)
             if now != skip:
                 print()
-                print(now_str)
+                print(format_track(now))
                 break
 
         except BaseException:

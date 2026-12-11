@@ -2,6 +2,7 @@
 import sys
 
 import pylast
+from termcolor import red  # pip3 install termcolor
 
 from mylast import lastfm_network, lastfm_username
 
@@ -33,7 +34,7 @@ track.love()
 
 # Confirm the track has been loved
 if track.get_userloved():
-    print("Loved it!")
+    print(red("❤") + " Loved it!")
 else:
     print("Error?")
 

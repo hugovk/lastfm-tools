@@ -8,9 +8,9 @@ import sys
 import time
 
 import pylast
-from termcolor import colored  # pip install termcolor
+from termcolor import red  # pip install termcolor
 
-from mylast import lastfm_network, lastfm_username
+from mylast import format_track, lastfm_network, lastfm_username
 
 # Show my now playing song, or that of a given username
 # Prerequisites: mylast.py, pyLast
@@ -26,7 +26,7 @@ def output(text: str, type: str | None = None) -> None:
     else:
         last_output = text
     if type == "error":
-        print(colored(text, "red"))
+        print(red(text))
     else:
         print(text)
 
@@ -42,12 +42,12 @@ def is_track_loved(track: pylast.Track) -> str:
     If loved, return track string with a heart
     else return track string
     """
-    text = f"{track.artist} - {colored(track.title, attrs=['bold'])}"
+    text = format_track(track)
     try:
         if track:
             loved = track.get_userloved()
             if loved:
-                heart = colored("❤", "red")
+                heart = red("❤")
                 return f"{text} {heart}"
     except (
         # KeyError,

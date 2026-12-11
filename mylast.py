@@ -2,6 +2,7 @@ import os
 import sys
 
 import pylast
+from termcolor import bold
 
 # You have to have your own unique two values for API_KEY and API_SECRET
 # Obtain yours from https://www.last.fm/api/account for Last.fm
@@ -33,18 +34,14 @@ lastfm_network = pylast.LastFMNetwork(
 )
 
 
-def track_and_timestamp(track):
-    return f"{track.playback_date}\t{track.track}"
-
-
-def print_track(track):
-    print(track_and_timestamp(track))
+def format_track(track: pylast.Track) -> None:
+    return f"{track.artist} - {bold(track.title)}"
 
 
 TRACK_SEPARATOR = " - "
 
 
-def split_artist_track(artist_track):
+def split_artist_track(artist_track) -> tuple[str, str]:
     artist_track = artist_track.replace(" – ", " - ")
     artist_track = artist_track.replace("“", '"')
     artist_track = artist_track.replace("”", '"')
@@ -63,7 +60,7 @@ def split_artist_track(artist_track):
     if len(track) == 0:
         sys.exit("Error: Track is blank")
 
-    return (artist, track)
+    return artist, track
 
 
 # End of file
