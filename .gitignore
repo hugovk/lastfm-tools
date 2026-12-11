@@ -1,41 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
 *.py[cod]
 
-# C extensions
-*.so
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
 
-# Packages
-*.egg
-*.egg-info
-dist
-build
-eggs
-parts
-bin
-var
-sdist
-develop-eggs
-.installed.cfg
-lib
-lib64
-
-# Installer logs
-pip-log.txt
-
-# Unit test / coverage reports
+# Coverage reports
 .coverage
-.tox
-nosetests.xml
+.coverage.*
+coverage.xml
 
-# Clone Digger
-output.html
+# Logs
+*.log
 
-# Translations
-*.mo
+# Environments
+.env
 
-# Mr Developer
-.mr.developer.cfg
-.project
-.pydevproject
+# mypy
+.dmypy.json
+dmypy.json
 
-# pip directory
-src/
+# PyCharm
+.idea/
+
+# hatch-vcs
+src/*/_version.py
+
+# Prettier
+node_modules/
