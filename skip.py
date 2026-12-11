@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-Check what BBC radio station iTunes/Winamp is now playing.
+Check what BBC radio station Apple Music/Winamp is now playing.
 Stop playing until the next track starts.
 """
 
 import time
 from sys import platform as _platform
 
-import bbcrealtime
-from bbcscrobbler import normalise_station, osascript, output
+from bbcscrobbler import get_now_playing, normalise_station, osascript, output
 
 
 def winamp_now_playing():
@@ -33,47 +32,46 @@ def winamp_now_playing():
     return station
 
 
-def itunes_now_playing():
+def music_now_playing() -> bool:
     """
     If not Mac, return None.
-    If Mac, return BBC station iTunes is now playing or None.
+    If Mac, return BBC station Apple Music is now playing or None.
     """
     station = None
     if _platform != "darwin":
         return None
 
     else:
-        # Is iTunes running?
+        # Is Music running?
         count = int(
             osascript(
                 "osascript "
                 "-e 'tell application \"System Events\"' "
-                "-e 'count (every process whose name is \"iTunes\")'"
+                "-e 'count (every process whose name is \"Music\")'"
                 " -e 'end tell'"
             )
         )
         if count == 0:
-            output("iTunes:      not running")
+            output("Music:      not running")
         else:
-            # Is iTunes playing?
+            # Is Music playing?
             state = osascript(
-                "osascript "
-                "-e 'tell application \"iTunes\" to player state as string'"
+                "osascript -e 'tell application \"Music\" to player state as string'"
             )
 
             if state != "playing":
-                output("iTunes:      " + state)
+                output("Music:      " + state)
             else:
-                # Is iTunes playing BBC Radio?
+                # Is Music playing BBC Radio?
                 now_playing = osascript(
                     "osascript "
-                    "-e 'tell application \"iTunes\"' "
+                    "-e 'tell application \"Music\"' "
                     "-e 'set thisTitle to name of current track' "
                     "-e 'set output to thisTitle' "
                     "-e 'end tell'"
                 )
                 if "bbc" not in now_playing.lower():
-                    output("iTunes:      Not BBC")
+                    output("Music:      Not BBC")
                 else:
                     station = normalise_station(now_playing)
     return station
@@ -89,26 +87,24 @@ def init():
 
 def media_player_now_playing():
     if _platform == "darwin":
-        return itunes_now_playing()
+        return music_now_playing()
     elif _platform == "win32":
         return winamp_now_playing()
     else:
         return None
 
 
-def itunes_stop():
-    if _platform == "darwin":
-        return osascript("osascript -e 'tell application \"iTunes\" to pause'")
+def music_stop():
+    return osascript("osascript -e 'tell application \"Music\" to stop'")
 
 
-def itunes_play():
-    if _platform == "darwin":
-        return osascript("osascript -e 'tell application \"iTunes\" to play'")
+def music_play():
+    return osascript("osascript -e 'tell application \"Music\" to play'")
 
 
 def media_player_stop():
     if _platform == "darwin":
-        return itunes_stop()
+        return music_stop()
     elif _platform == "win32":
         w.stop()
     else:
@@ -117,7 +113,7 @@ def media_player_stop():
 
 def media_player_play():
     if _platform == "darwin":
-        return itunes_play()
+        return music_play()
     elif _platform == "win32":
         w.play()
     else:
@@ -125,11 +121,10 @@ def media_player_play():
 
 
 def format_track(track):
-    out = "{} - {}".format(track["artist"], track["title"])
-    return out
+    return f"{track.artist} - {track.title}"
 
 
-def thing():
+def skip_it():
     init()
 
     station = media_player_now_playing()
@@ -137,25 +132,33 @@ def thing():
     if station is None:
         return
 
-    skip = bbcrealtime.nowplaying(station)
-    if skip is None:
-        return
+    while True:
+        skip = get_now_playing(station)
+        if skip is None:
+            print(".", end="", flush=True)
+            time.sleep(5)
+            continue
+        else:
+            print()
+            break
 
-    skip = format_track(skip)
-    print(skip)
+    skip_str = format_track(skip)
+    print(skip_str)
 
     media_player_stop()
 
     while True:
         try:
             time.sleep(5)
-            now = bbcrealtime.nowplaying(station)
-            now = format_track(now)
-            # print(now)
-            print(".", end="")
+            now = get_now_playing(station)
+            if now is None:
+                print(".", end="", flush=True)
+                continue
+            now_str = format_track(now)
+            print(".", end="", flush=True)
             if now != skip:
                 print()
-                print(now)
+                print(now_str)
                 break
 
         except BaseException:
@@ -165,6 +168,6 @@ def thing():
 
 
 if __name__ == "__main__":
-    thing()
+    skip_it()
 
 # End of file
