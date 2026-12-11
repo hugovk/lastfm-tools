@@ -7,8 +7,8 @@ Authors: Amr Hassan <amr.hassan@gmail.com>
 
 import argparse
 import os
+import sys
 import time
-from sys import platform as _platform
 
 import pylast
 
@@ -28,16 +28,7 @@ def output(text):
     else:
         last_output = text
     print(text)
-    # Windows:
-    if _platform == "win32":
-        if "&" in text:
-            text = text.replace("&", "^&")  # escape ampersand
-        os.system("title " + text)
-    # Linux, OS X or Cygwin:
-    elif _platform in ["linux", "linux2", "darwin", "cygwin"]:
-        import sys
-
-        sys.stdout.write("\x1b]2;" + text + "\x07")
+    sys.stdout.write(f"\x1b]2;{text}\x07")
 
 
 def duration(track):
@@ -77,7 +68,7 @@ if __name__ == "__main__":
 
     network.session_key = session_key
     user = network.get_user(args.user)
-    out = "Tuned in to %s" % args.user
+    out = f"Tuned in to {args.user}"
     output(out)
     print("-" * len(out))
 
